@@ -5,6 +5,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>歌曲列表</title>
+
   <style>
     * {
       box-sizing: border-box;
@@ -98,7 +99,7 @@
 
     table {
       width: 100%;
-      min-width: 600px;
+      min-width: 500px;
       border-collapse: collapse;
       text-align: left;
     }
@@ -124,7 +125,7 @@
     }
 
     tbody tr:hover {
-      background: #f7f8fd;
+      background: #f1f3fb;
     }
 
     tbody tr:last-child td {
@@ -138,21 +139,6 @@
     .song-title {
       color: #424f80;
       font-weight: 600;
-    }
-
-    .copy-btn {
-      padding: 6px 12px;
-      border: 1px solid #dfe3f0;
-      border-radius: 6px;
-      background: white;
-      color: #6575ad;
-      cursor: pointer;
-      font-size: 12px;
-      white-space: nowrap;
-    }
-
-    .copy-btn:hover {
-      background: #f1f3fb;
     }
 
     .empty {
@@ -216,12 +202,16 @@
 
 <body>
   <div class="container">
+
     <header>
       <h1>歌曲列表</h1>
-      <div class="subtitle">Bilibili UID：3632304725428740</div>
+      <div class="subtitle">
+        Bilibili UID：3632304725428740
+      </div>
     </header>
 
     <section class="panel">
+
       <input
         id="search"
         class="search"
@@ -242,6 +232,7 @@
           <option value="">全部语言</option>
         </select>
       </div>
+
     </section>
 
     <div class="list-info">
@@ -250,6 +241,7 @@
     </div>
 
     <div class="table-wrap">
+
       <table>
         <thead>
           <tr>
@@ -257,23 +249,28 @@
             <th>歌手</th>
             <th>曲风</th>
             <th>语言</th>
-            <th>操作</th>
           </tr>
         </thead>
+
         <tbody id="songList"></tbody>
       </table>
 
       <div id="empty" class="empty" hidden>
         找不到符合条件的歌曲
       </div>
+
     </div>
 
-    <div class="hint">点击歌曲或复制按钮，即可复制点歌文字</div>
+    <div class="hint">
+      点击歌曲即可复制点歌文字
+    </div>
+
   </div>
 
   <div id="toast" class="toast"></div>
 
   <script>
+
     // 示例歌曲：正式使用时可以替换成主播的实际歌曲资料
     const songs = [
       {
@@ -311,8 +308,8 @@
     const empty = document.getElementById("empty");
     const toast = document.getElementById("toast");
 
-    // 根据歌曲资料自动产生筛选选项
-    function fillOptions(select, key, defaultText) {
+    // 自动产生筛选选项
+    function fillOptions(select, key) {
       const values = [...new Set(songs.map(song => song[key]))]
         .filter(Boolean)
         .sort();
@@ -337,6 +334,7 @@
       const language = languageFilter.value;
 
       const filtered = songs.filter(song => {
+
         const matchesKeyword = [
           song.title,
           song.artist,
@@ -348,11 +346,13 @@
           && (!artist || song.artist === artist)
           && (!genre || song.genre === genre)
           && (!language || song.language === language);
+
       });
 
       songList.innerHTML = "";
 
       filtered.forEach(song => {
+
         const tr = document.createElement("tr");
 
         tr.innerHTML = `
@@ -360,7 +360,6 @@
           <td></td>
           <td></td>
           <td></td>
-          <td><button class="copy-btn">复制点歌文字</button></td>
         `;
 
         tr.cells[0].textContent = song.title;
@@ -368,17 +367,18 @@
         tr.cells[2].textContent = song.genre;
         tr.cells[3].textContent = song.language;
 
-        tr.addEventListener("click", () => copySong(song.title));
-
-        tr.querySelector("button").addEventListener("click", event => {
-          event.stopPropagation();
+        // 点击整列歌曲即可复制
+        tr.addEventListener("click", () => {
           copySong(song.title);
         });
 
         songList.appendChild(tr);
+
       });
 
-      count.textContent = `显示 ${filtered.length} / ${songs.length} 首歌曲`;
+      count.textContent =
+        `显示 ${filtered.length} / ${songs.length} 首歌曲`;
+
       empty.hidden = filtered.length !== 0;
     }
 
@@ -389,11 +389,14 @@
       try {
         await navigator.clipboard.writeText(text);
         showToast(`已复制：${text}`);
+
       } catch (error) {
+
         const textarea = document.createElement("textarea");
         textarea.value = text;
         textarea.style.position = "fixed";
         textarea.style.opacity = "0";
+
         document.body.appendChild(textarea);
         textarea.select();
 
@@ -408,22 +411,27 @@
       }
     }
 
+    // 显示复制提示
     function showToast(message) {
       toast.textContent = message;
       toast.classList.add("show");
 
       clearTimeout(window.toastTimer);
+
       window.toastTimer = setTimeout(() => {
         toast.classList.remove("show");
       }, 1800);
     }
 
+    // 监听搜索与筛选
     searchInput.addEventListener("input", renderSongs);
     artistFilter.addEventListener("change", renderSongs);
     genreFilter.addEventListener("change", renderSongs);
     languageFilter.addEventListener("change", renderSongs);
 
+    // 初始显示
     renderSongs();
+
   </script>
 </body>
 </html>
